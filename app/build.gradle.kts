@@ -17,6 +17,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    packaging {
+        resources {
+            excludes += "META-INF/versions/**"
+        }
+    }
 }
 dependencies {
     implementation("com.flyfishxu:kadb:2.2.0")
