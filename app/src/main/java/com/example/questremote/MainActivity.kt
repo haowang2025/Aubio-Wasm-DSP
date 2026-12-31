@@ -79,7 +79,7 @@ class MainActivity : Activity() {
     }
 
     private fun render() {
-        val scroll = ScrollView(this).apply { setBackgroundColor(background) }
+        val scroll = ScrollView(this).apply { setBackgroundColor(this@MainActivity.background) }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(20), px(24), px(20), px(32))
