@@ -29,6 +29,7 @@ w: file:///home/runner/work/Aubio-Wasm-DSP/Aubio-Wasm-DSP/app/build.gradle.kts:1
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
@@ -36,36 +37,32 @@ w: file:///home/runner/work/Aubio-Wasm-DSP/Aubio-Wasm-DSP/app/build.gradle.kts:1
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets
 > Task :app:desugarDebugFileDependencies
-> Task :app:mergeDebugJniLibFolders
-> Task :app:checkDebugDuplicateClasses
-> Task :app:mergeDebugNativeLibs NO-SOURCE
-> Task :app:processDebugManifestForPackage
 > Task :app:processDebugResources
-> Task :app:mergeExtDexDebug
-> Task :app:stripDebugDebugSymbols NO-SOURCE
-> Task :app:mergeLibDexDebug
-> Task :app:validateSigningDebug
-> Task :app:writeDebugAppMetadata
-> Task :app:writeDebugSigningConfigVersions
+> Task :app:checkDebugDuplicateClasses
 > Task :app:compileDebugKotlin
+> Task :app:mergeExtDexDebug
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderDebug
 > Task :app:mergeDebugGlobalSynthetics
 > Task :app:processDebugJavaRes
+> Task :app:mergeLibDexDebug
 > Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
 > Task :app:mergeDebugJavaResource FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798683742105.json
+> Task :app:validateSigningDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798683914573.json
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':app:mergeDebugJavaResource'.
 > A failure occurred while executing com.android.build.gradle.internal.tasks.MergeJavaResWorkAction
-   > 4 files found with path 'META-INF/versions/9/OSGI-INF/MANIFEST.MF' from inputs:
+   > 3 files found with path 'META-INF/LICENSE.md' from inputs:
       - org.bouncycastle:bcpkix-jdk18on:1.86/bcpkix-jdk18on-1.86.jar
       - org.bouncycastle:bcutil-jdk18on:1.86/bcutil-jdk18on-1.86.jar
       - org.bouncycastle:bcprov-jdk18on:1.86/bcprov-jdk18on-1.86.jar
-      - org.jspecify:jspecify:1.0.0/jspecify-1.0.0.jar
      Adding a packaging block may help, please refer to
      https://developer.android.com/reference/tools/gradle-api/com/android/build/api/dsl/Packaging
      for more information
@@ -232,11 +229,10 @@ Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionExcept
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
-Caused by: com.android.builder.merge.DuplicateRelativeFileException: 4 files found with path 'META-INF/versions/9/OSGI-INF/MANIFEST.MF' from inputs:
+Caused by: com.android.builder.merge.DuplicateRelativeFileException: 3 files found with path 'META-INF/LICENSE.md' from inputs:
  - org.bouncycastle:bcpkix-jdk18on:1.86/bcpkix-jdk18on-1.86.jar
  - org.bouncycastle:bcutil-jdk18on:1.86/bcutil-jdk18on-1.86.jar
  - org.bouncycastle:bcprov-jdk18on:1.86/bcprov-jdk18on-1.86.jar
- - org.jspecify:jspecify:1.0.0/jspecify-1.0.0.jar
 Adding a packaging block may help, please refer to
 https://developer.android.com/reference/tools/gradle-api/com/android/build/api/dsl/Packaging
 for more information
@@ -281,5 +277,5 @@ for more information
 	... 2 more
 
 
-BUILD FAILED in 1m 44s
-31 actionable tasks: 31 executed
+BUILD FAILED in 1m 47s
+29 actionable tasks: 29 executed
