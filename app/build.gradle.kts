@@ -4,7 +4,7 @@ plugins {
 }
 android {
     namespace = "com.example.questremote"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.example.questremote"
         minSdk = 26
