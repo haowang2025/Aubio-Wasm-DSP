@@ -20,6 +20,7 @@ android {
     packaging {
         resources {
             excludes += "META-INF/versions/**"
+            pickFirsts += setOf("META-INF/LICENSE.md", "META-INF/LICENSE-notice.md", "META-INF/NOTICE.md", "META-INF/NOTICE", "META-INF/LICENSE", "META-INF/DEPENDENCIES")
         }
     }
 }
