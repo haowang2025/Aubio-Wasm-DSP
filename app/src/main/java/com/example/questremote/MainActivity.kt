@@ -8,7 +8,6 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
-import android.net.Uri
 import android.os.*
 import android.text.InputType
 import android.view.*
@@ -27,7 +26,6 @@ class MainActivity : Activity() {
     private lateinit var manager: UsbManager
     private lateinit var status: TextView
     private lateinit var logs: TextView
-    private lateinit var urlField: EditText
     private lateinit var ipField: EditText
     private lateinit var portField: EditText
     private var selected: UsbDevice? = null
@@ -82,50 +80,108 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this).apply { setBackgroundColor(this@MainActivity.background) }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(20), px(24), px(20), px(32))
+            setPadding(px(20), px(26), px(20), px(32))
         }
         scroll.addView(root)
         setContentView(scroll)
-        text(root, "QUEST REMOTE", 27f, true)
-        text(root, "Android 手机 → Quest 2 ADB 控制 · 诊断版 v0.2", 13f)
-        gap(root, 20)
-        status = text(root, "● 尚未连接", 16f, true)
-        gap(root, 18)
-        text(root, "USB 连接", 19f, true)
-        button(root, "搜索 USB 设备并授权") { scanUsb() }
-        button(root, "连接 USB ADB") {
-            val d = selected ?: KadbUsb.devices(manager).firstOrNull()
-            if (d == null) log("未发现 USB ADB 接口；请检查 OTG、数据线和开发者模式")
-            else if (manager.hasPermission(d)) connectUsb(d)
-            else askUsb(d)
-        }
+        text(root, "QUEST 菜单恢复", 27f, true)
+        text(root, "Quest 2 · 通过 ADB 一键重置系统菜单", 13f)
         gap(root, 16)
-        text(root, "Quest 浏览器", 19f, true)
-        urlField = field(root, "https://www.google.com", "网址（http 或 https）")
-        button(root, "① 检查 ADB 与 Quest 组件") { diagnose() }
-        button(root, "② 浏览器：Meta VIEW 启动") { openBrowser("view") }
-        button(root, "③ 浏览器：VR Shell 传统启动") { openBrowser("classic") }
-        button(root, "④ 浏览器：直接启动 PanelActivity") { openBrowser("panel") }
-        button(root, "唤醒屏幕") { shell("input keyevent KEYCODE_WAKEUP", "唤醒屏幕") }
-        button(root, "尝试启动 VR Shell") {
-            shell("am start -n com.oculus.vrshell/.MainActivity", "启动 VR Shell")
-        }
-        button(root, "复制完整诊断日志") { copyLogs() }
-        button(root, "断开连接") { closeConnection(); state("● 尚未连接"); log("连接已断开") }
+        status = text(root, "● 尚未连接", 16f, true)
         gap(root, 15)
-        text(root, "Wi-Fi ADB（需要先启用 TCP ADB）", 18f, true)
-        ipField = field(root, "", "Quest 的 IP 地址")
+        text(root, "第一步 · 连接设备", 19f, true)
+        text(root, "用 USB-C 数据线连接 Android 手机和 Quest 2，首次需要允许 USB 调试。", 13f)
+        button(root, "搜索并连接 Quest 2") { scanUsb() }
+        gap(root, 16)
+        text(root, "第二步 · 恢复菜单", 19f, true)
+        text(root, "仅发送你已验证有效的命令：pm clear com.oculus.vrshell", 13f)
+        gap(root, 8)
+        val restore = Button(this).apply {
+            text = "一键恢复菜单"
+            textSize = 19f
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(38, 112, 219))
+                cornerRadius = px(14).toFloat()
+            }
+            setOnClickListener { confirmAndRepair() }
+        }
+        root.addView(restore, LinearLayout.LayoutParams(-1, px(68)))
+        gap(root, 8)
+        text(root, "注意：每次执行会清除 VR Shell 本地数据及界面设置；不能永久修复开机复发的问题。", 12f)
+        gap(root, 16)
+        text(root, "连接与日志", 19f, true)
+        button(root, "检查 ADB 通信") { checkConnection() }
+        button(root, "复制日志") { copyLogs() }
+        button(root, "断开连接") { closeConnection(); state("● 尚未连接"); log("连接已断开") }
+        gap(root, 12)
+        text(root, "可选 · Wi-Fi ADB", 17f, true)
+        text(root, "需事先启用 TCP ADB，并给手机授权。", 12f)
+        ipField = field(root, "", "Quest IP 地址")
         portField = field(root, "5555", "端口")
         portField.inputType = InputType.TYPE_CLASS_NUMBER
-        button(root, "Wi-Fi 连接") { connectWifi() }
-        gap(root, 18)
-        text(root, "连接日志", 18f, true)
+        button(root, "连接 Wi-Fi ADB") { connectWifi() }
+        gap(root, 17)
+        text(root, "操作日志", 17f, true)
         logs = text(root, "", 12f)
         logs.setTextIsSelectable(true)
         logs.setPadding(px(12), px(12), px(12), px(12))
         logs.setBackgroundColor(panel)
-        gap(root, 12)
-        text(root, "使用顺序：先连接 → 点①检查 → 依次试②③④。ADB 返回成功仅表示命令已送达，不代表 VR 窗口实际出现。首次连接须在 Quest 内允许 USB 调试。", 12f)
+        gap(root, 16)
+        text(root, "不能绕过 Quest 的 USB 调试授权，也无法在头显彻底关机时执行。", 12f)
+    }
+
+    private fun confirmAndRepair() {
+        if (client == null) {
+            log("请先连接 Quest 2 的 ADB")
+            state("● 尚未连接")
+            return
+        }
+        val prefs = getSharedPreferences("repair_confirm", MODE_PRIVATE)
+        if (prefs.getBoolean("accepted", false)) {
+            restoreMenu()
+            return
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("首次执行前确认")
+            .setMessage("将运行 pm clear com.oculus.vrshell，清除 Quest 的 VR Shell 本地数据和界面设置。这是你已在 SideQuest 验证有效的临时恢复命令。首次确认后，今后可一键执行。")
+            .setNegativeButton("取消", null)
+            .setPositiveButton("确认并恢复") { _, _ ->
+                prefs.edit().putBoolean("accepted", true).apply()
+                restoreMenu()
+            }
+            .show()
+    }
+
+    private fun restoreMenu() {
+        if (client == null) { log("ADB 未连接"); return }
+        operation("恢复 VR Shell 菜单") {
+            val reply = (client ?: error("ADB 连接已断开"))
+                .shell("pm clear com.oculus.vrshell")
+            val output = reply.output.trim()
+            val success = reply.exitCode == 0 &&
+                output.lineSequence().any { it.trim().equals("Success", ignoreCase = true) }
+            if (success) {
+                state("● 清理命令成功 / 请查看 Quest 菜单")
+                log("VR Shell 清理成功：$output。请在 Quest 里确认菜单已恢复。")
+                ui.post {
+                    Toast.makeText(this, "命令成功，请查看 Quest 头显", Toast.LENGTH_LONG).show()
+                }
+            } else {
+                state("● 清理未成功 / 请查看日志")
+                log("未确认清理成功，exitCode=${reply.exitCode}；返回：${output.ifEmpty { "(无输出)" }.take(900)}")
+            }
+        }
+    }
+
+    private fun checkConnection() {
+        if (client == null) { log("尚未建立 ADB 连接"); return }
+        operation("检查 ADB 通信") {
+            val reply = (client ?: error("ADB 断开")).shell("echo QUEST_ADB_OK")
+            log("ADB 测试 exitCode=${reply.exitCode}；返回：${reply.output.trim()}")
+            if (reply.exitCode == 0) state("● ADB 通信正常")
+        }
     }
 
     private fun scanUsb() {
@@ -174,51 +230,6 @@ class MainActivity : Activity() {
             check(reply.exitCode == 0) { reply.output }
             state("● Wi-Fi ADB 已连接")
             log("Wi-Fi 已连接：$ip:$port")
-        }
-    }
-
-    private fun openBrowser(mode: String) {
-        val target = urlField.text.toString().trim()
-        val uri = try { Uri.parse(target) } catch (t: Throwable) { null }
-        if (uri == null || (uri.scheme != "https" && uri.scheme != "http") || uri.host.isNullOrBlank()) {
-            log("请输入完整的 http:// 或 https:// URL"); return
-        }
-        val quoted = "'" + target.replace("'", "'\\''") + "'"
-        val (label, command) = when (mode) {
-            "view" -> "Meta VIEW" to
-                "am start -a android.intent.action.VIEW -n com.oculus.vrshell/.MainActivity -d apk://com.oculus.browser -e uri $quoted"
-            "panel" -> "Browser PanelActivity" to
-                "am start -n com.oculus.browser/.PanelActivity -a android.intent.action.VIEW -d $quoted"
-            else -> "VR Shell 传统方式" to
-                "am start -n com.oculus.vrshell/.MainActivity -d apk://com.oculus.browser -e uri $quoted"
-        }
-        shell(command, label)
-    }
-
-    private fun diagnose() {
-        if (client == null) { log("诊断无法执行：尚未连接 ADB"); return }
-        operation("检查 Quest") {
-            val device = client ?: error("ADB 已断开")
-            val commands = listOf(
-                "ADB 通信" to "echo QUEST_REMOTE_ALIVE",
-                "设备型号" to "getprop ro.product.model",
-                "系统版本" to "getprop ro.build.version.release",
-                "VR Shell 安装" to "pm path com.oculus.vrshell",
-                "Browser 安装" to "pm path com.oculus.browser",
-                "屏幕状态" to "dumpsys power | grep -i -E 'wakefulness|display power' | head -n 12",
-                "前台窗口" to "dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity|com.oculus.browser|com.oculus.vrshell' | head -n 12"
-            )
-            for ((title, cmd) in commands) {
-                try {
-                    val reply = device.shell(cmd)
-                    val value = reply.output.trim().ifEmpty { "(无输出)" }
-                    log("$title [exit=${reply.exitCode}]: ${value.take(1100)}")
-                } catch (t: Throwable) {
-                    log("$title [异常]: ${t.javaClass.simpleName}: ${t.message}")
-                }
-            }
-            state("● 诊断完成 / 查看日志")
-            log("诊断完成。请复制日志用于排查；设备版本和进程信息已列出。")
         }
     }
 
