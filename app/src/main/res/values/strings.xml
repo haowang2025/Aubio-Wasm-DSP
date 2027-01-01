@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Quest 自动恢复菜单</string>
+    <string name="a11y_description">仅在设备开机后操作 VR Shell 的应用存储设置，用于恢复消失的系统菜单。</string>
+</resources>

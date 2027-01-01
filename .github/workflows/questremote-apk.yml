@@ -1,7 +1,7 @@
-name: Build Quest Remote APK
+name: Build Quest AutoFix APK
 on:
   push:
-    branches: [questremote-apk-build]
+    branches: [quest-autofix-build]
     paths-ignore:
       - 'downloads/**'
   workflow_dispatch:
@@ -30,27 +30,26 @@ jobs:
           gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee quest-build.log
       - uses: actions/upload-artifact@v4
         with:
-          name: QuestRemote-debug-apk
+          name: QuestAutoFix-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Publish APK to isolated branch
-        if: github.ref == 'refs/heads/questremote-apk-build'
+      - name: Publish Quest AutoFix APK
         run: |
           mkdir -p downloads
-          cp app/build/outputs/apk/debug/app-debug.apk downloads/QuestRemote-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk downloads/QuestAutoFix-debug.apk
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f downloads/QuestRemote-debug.apk
-          git commit -m 'Build QuestRemote APK [skip ci]'
-          git push origin HEAD:questremote-apk-build
-      - name: Preserve compilation diagnostics
+          git add -f downloads/QuestAutoFix-debug.apk
+          git commit -m 'Build Quest AutoFix APK [skip ci]'
+          git push origin HEAD:quest-autofix-build
+      - name: Preserve build log
         if: always()
         run: |
           mkdir -p downloads
-          if [ -f quest-build.log ]; then tail -n 1200 quest-build.log > downloads/build-log.txt
-          else echo 'Build did not start' > downloads/build-log.txt
+          if [ -f quest-build.log ]; then tail -n 1000 quest-build.log > downloads/autofix-build-log.txt
+          else echo 'Build did not start' > downloads/autofix-build-log.txt
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f downloads/build-log.txt
-          git diff --cached --quiet || git commit -m 'Preserve Gradle build output [skip ci]'
-          git push origin HEAD:questremote-apk-build
+          git add -f downloads/autofix-build-log.txt
+          git diff --cached --quiet || git commit -m 'Build log [skip ci]'
+          git push origin HEAD:quest-autofix-build
